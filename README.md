@@ -1,41 +1,36 @@
-# OpsTrace
+# SRE & IAM Automation Lab
 
-Incident correlation and controlled recovery engine for SRE operations.
+Two focused engineering projects built around operational problems relevant to IAM production support, Site Reliability Engineering, and AIOps.
 
-This repository contains the source for a portfolio reference implementation that ingests structured health events, groups related symptoms, retrieves runbook guidance, and supports approval-gated simulated remediation. Incident correlation and action authorization are deterministic; an optional LLM explanation adapter is advisory only.
+## Projects
 
-## Features
-- FastAPI event ingestion and incident timeline
-- Service + correlation-key event grouping
-- Evidence-backed runbook matching
-- Allow-listed remediation with one-time approval token
-- Post-remediation health verification
-- Prometheus metrics
-- Optional OpenAI-compatible LLM explanation endpoint
-- Pytest coverage and GitHub Actions CI
+### 1. OpsTrace — Incident Correlation & Controlled Recovery
+Root project (`app/`, `tests/`): ingests service events, correlates related symptoms, retrieves runbook guidance, and supports one-time approval-gated simulated remediation with post-action verification. Optional LLM explanation is advisory; deterministic logic controls actions.
 
-## Run
+### 2. IdentityOps — IAM Lifecycle & Access Governance
+See [identityops/README.md](identityops/README.md): employee joiner/mover/leaver workflows, role-based access grants, service identity credential expiry, certificate inventory, access reviews, and audit events.
+
+## Local setup
+
+OpsTrace:
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
-Open http://127.0.0.1:8000/docs.
 
-## Demo
-1. POST /events
-2. GET /incidents
-3. GET /incidents/{id}/diagnosis
-4. POST /incidents/{id}/remediation/approve
-5. POST /incidents/{id}/remediation/execute
-6. POST /incidents/{id}/verify
-7. GET /metrics
+IdentityOps (separate terminal):
+```bash
+cd identityops
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8001
+```
 
-## Optional LLM explanation
-Set LLM_BASE_URL, LLM_API_KEY and LLM_MODEL, then call GET /incidents/{id}/diagnosis/ai. The LLM cannot authorize or execute remediation.
+API docs: OpsTrace at http://127.0.0.1:8000/docs; IdentityOps at http://127.0.0.1:8001/docs.
 
-## Safety boundary
-Remediation is simulated and restricted to a fixed allow-list. No arbitrary shell commands or production infrastructure are executed. A production deployment requires authenticated operator identity, ITSM/change integration, durable storage, and a hardened runner.
+## Engineering boundaries
 
-See docs/architecture.md and docs/incident-model.md.
+These are local portfolio reference implementations, not production Amex systems. OpsTrace remediation is simulated and allow-listed. IdentityOps records credential/certificate metadata but does not store secrets or connect to a real identity provider. Production use would require authenticated operators, enterprise IdP/IGA integration, ITSM/change controls, hardened execution, managed storage, and operational security review.
+
+## Validation
+
+Run root tests with `python -m pytest -q`. Project-specific tests are included in each project folder. GitHub Actions runs the root test suite on pushes and pull requests.
