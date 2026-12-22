@@ -1,8 +1,8 @@
 import os
 os.environ["DATABASE_URL"]="sqlite:///./identityops_test.db"
 from fastapi.testclient import TestClient
-from app.main import app
-from app.database import Base,engine
+from identityops.app.main import app
+from identityops.app.database import Base,engine
 client=TestClient(app)
 def setup_function(): Base.metadata.drop_all(bind=engine); Base.metadata.create_all(bind=engine)
 def test_joiner_mover_leaver():
